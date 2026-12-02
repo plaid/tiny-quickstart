@@ -5,7 +5,7 @@
   },
   "dependencies": {
     "iron-session": "^9.0.1",
-    "next": "^16.4.0",
+    "next": "^16.4.6",
     "plaid": "^48.0.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
