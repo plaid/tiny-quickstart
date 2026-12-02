@@ -23,7 +23,7 @@
     "plaid": "^48.0.0",
     "react": "19.2.3",
     "react-native": "0.86.3",
-    "react-native-plaid-link-sdk": "13.3.0",
+    "react-native-plaid-link-sdk": "13.6.0",
     "react-native-safe-area-context": "5.7.0",
     "react-native-screens": "4.26.2",
     "typescript": "^5.8.3"

@@ -1,7 +1,7 @@
 PODS:
-  - EXConstants (57.0.21):
+  - EXConstants (57.0.25):
     - ExpoModulesCore
-  - Expo (57.0.27):
+  - Expo (57.0.34):
     - ExpoModulesCore
     - ExpoModulesJSI
     - hermes-engine
@@ -26,7 +26,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - ExpoAsset (57.0.19):
+  - ExpoAsset (57.0.22):
     - ExpoModulesCore
   - ExpoDomWebView (57.0.1):
     - ExpoModulesCore
@@ -36,9 +36,9 @@ PODS:
     - ExpoModulesCore
   - ExpoKeepAwake (57.0.2):
     - ExpoModulesCore
-  - ExpoLogBox (57.0.4):
+  - ExpoLogBox (57.0.5):
     - React-Core
-  - ExpoModulesCore (57.0.21):
+  - ExpoModulesCore (57.0.26):
     - ExpoModulesJSI
     - hermes-engine
     - RCTRequired
@@ -61,10 +61,10 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - ExpoModulesJSI (57.1.1):
+  - ExpoModulesJSI (57.1.3):
     - React-Core
     - ReactCommon
-  - ExpoModulesWorklets (57.0.21):
+  - ExpoModulesWorklets (57.0.26):
     - ExpoModulesCore
     - ExpoModulesJSI
   - FBLazyVector (0.86.3)
@@ -1845,7 +1845,7 @@ PODS:
     - React-utils (= 0.86.3)
     - ReactNativeDependencies
   - ReactNativeDependencies (0.86.3)
-  - ReactNativePlaidLinkSdk (13.3.0):
+  - ReactNativePlaidLinkSdk (13.6.0):
     - ExpoModulesCore
     - hermes-engine
     - RCTRequired
@@ -2209,17 +2209,17 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  EXConstants: b4e9051547ee9b8337155565fbdbe66036865120
-  Expo: f96c7444027d248b875fa549cb96750191a5f098
-  ExpoAsset: 78dbecc7bc9f60d839fb37ba8b10317b64779685
+  EXConstants: e59c28e02833575201660b07e9d5b1efd49bfc0f
+  Expo: 054e1b5708eeeb69ad86b2536457488b65275722
+  ExpoAsset: 3850e1c49906b04d12a8db94a20e4e501ec3ee37
   ExpoDomWebView: beaec034e51bd028428b98bb1f2633ab79c6d095
   ExpoFileSystem: 28778f942725170102f7c6cf4dee05a526ddacd0
   ExpoFont: f8198a952ba2ff53c9b393b5269ea435f232cfc3
   ExpoKeepAwake: 72af0b3be3615e59bc819d26061ff4e06b155ee0
-  ExpoLogBox: 80957303325cd4439137765c90a87d7f22aaf2ff
-  ExpoModulesCore: 6401e90ba9a786485da8cda8360e990ca4180d78
-  ExpoModulesJSI: 383849017851b1ebacbd78cfaa32b18b6152585e
-  ExpoModulesWorklets: 1916bfde983876e6caf849398b91a0b492b73869
+  ExpoLogBox: 1e498d9b63edb2895cacad690bd1848c0546cf01
+  ExpoModulesCore: 2cee0c981a4d1e4eda50c7d4d9508b6fdd90d447
+  ExpoModulesJSI: ded9f4c72f35fc9400ad85506a94acdd87b2b23b
+  ExpoModulesWorklets: a3021e8f3b01c5f9b989ce625782cd296eaaf68f
   FBLazyVector: 94a9e5b949d0f65bbc1a741f8a7c72499da32567
   hermes-engine: 63c5db7d529c36335fada6582fd293ae2a105d77
   RCTDeprecation: 5268fe9d45036e52deb765d242297f1011e17333
@@ -2294,7 +2294,7 @@ SPEC CHECKSUMS:
   ReactCodegen: 9c8ab8e32f8c6563a9e22e7af3efea4b15e7e69e
   ReactCommon: e0a7856dc1c746cbc61400a015a95fe6c85bc919
   ReactNativeDependencies: 6738e602b46fd24aa453cd58267ec3bb8bf29d27
-  ReactNativePlaidLinkSdk: 34ec08132ae6981afad021a21e4fba1bff50e6d6
+  ReactNativePlaidLinkSdk: 53ec0495c3ae5321363f5d27e9321aca79df1baf
   RNGestureHandler: 831d1d658e8aea30ff82665ca81fa2d9153da878
   RNScreens: 59f3399f6eec7d61422ed149ec95503dc3da8e74
   Yoga: d7173acd024fffc6a23d0f5f41df2d91bf9d5f58
