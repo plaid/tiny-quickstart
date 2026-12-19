@@ -11,15 +11,7 @@ import express, {
   NextFunction,
 } from "express";
 import session from "express-session";
-import {
-  Configuration,
-  CountryCode,
-  LinkTokenCreateRequest,
-  PlaidApi,
-  PlaidEnvironments,
-  PlaidError,
-  Products,
-} from "plaid";
+import { Plaid, PlaidClient, PlaidEnvironment, PlaidError } from "plaid";
 import path from "path";
 
 dotenv.config();
@@ -55,21 +47,15 @@ app.get("/oauth", async (_: Request, res: Response) => {
 });
 
 // Configuration for the Plaid client
-const environmentName = process.env.PLAID_ENV ?? "sandbox";
-
-const config = new Configuration({
-  basePath: PlaidEnvironments[environmentName],
-  baseOptions: {
-    headers: {
-      "PLAID-CLIENT-ID": process.env.PLAID_CLIENT_ID,
-      "PLAID-SECRET": process.env.PLAID_SECRET,
-      "Plaid-Version": "2020-09-14",
-    },
-  },
+const client: PlaidClient = new PlaidClient({
+  environment:
+    process.env.PLAID_ENV === "production"
+      ? PlaidEnvironment.Production
+      : PlaidEnvironment.Sandbox,
+  clientId: process.env.PLAID_CLIENT_ID,
+  secret: process.env.PLAID_SECRET,
+  version: "2020-09-14",
 });
-
-//Instantiate the Plaid client with the configuration
-const client: PlaidApi = new PlaidApi(config);
 const redirectUri = process.env.PLAID_SANDBOX_REDIRECT_URI?.trim();
 
 //Creates a Link token and return it
@@ -77,16 +63,16 @@ app.get(
   "/api/create_link_token",
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const linkConfigObject: LinkTokenCreateRequest = {
+      const linkConfigObject: Plaid.LinkTokenCreateRequest = {
         user: { client_user_id: req.sessionID },
         client_name: "Plaid's Tiny Quickstart",
         language: "en",
-        products: [Products.Auth],
-        country_codes: [CountryCode.Us],
+        products: [Plaid.Products.Auth],
+        country_codes: [Plaid.CountryCode.Us],
         ...(redirectUri ? { redirect_uri: redirectUri } : {}),
       };
-      const tokenResponse = await client.linkTokenCreate(linkConfigObject);
-      res.json(tokenResponse.data);
+      const tokenResponse = await client.link.createToken(linkConfigObject);
+      res.json(tokenResponse);
     } catch (error) {
       next(error);
     }
@@ -98,13 +84,13 @@ app.post(
   "/api/exchange_public_token",
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const exchangeResponse = await client.itemPublicTokenExchange({
+      const exchangeResponse = await client.item.exchangePublicToken({
         public_token: req.body.public_token,
       });
 
       // FOR DEMO PURPOSES ONLY
       // Store access_token in DB instead of session storage
-      req.session.access_token = exchangeResponse.data.access_token;
+      req.session.access_token = exchangeResponse.access_token;
       res.json(true);
     } catch (error) {
       next(error);
@@ -118,11 +104,11 @@ app.get(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const access_token = req.session.access_token ?? "";
-      const balanceResponse = await client.accountsBalanceGet({
+      const balanceResponse = await client.accounts.getBalance({
         access_token: access_token,
       });
       res.json({
-        Balance: balanceResponse.data,
+        Balance: balanceResponse,
       });
     } catch (error) {
       next(error);
@@ -145,23 +131,16 @@ app.get(
   }
 );
 
-type PotentialPlaidError = Error & {
-  response?: {
-    data?: any;
-  };
-};
-
 const errorHandler: ErrorRequestHandler = (
-  err: PotentialPlaidError,
+  err: Error,
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   console.error(`Received an error for ${req.method} ${req.path}`);
-  if (err.response) {
-    const plaidError: PlaidError = err.response.data;
-    console.error(err.response.data);
-    res.status(500).send(plaidError);
+  if (err instanceof PlaidError) {
+    console.error(err.body);
+    res.status(500).send(err.body);
   } else {
     console.error(err);
     res.status(500).send({

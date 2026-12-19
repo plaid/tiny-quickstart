@@ -1845,7 +1845,7 @@ PODS:
     - React-utils (= 0.86.3)
     - ReactNativeDependencies
   - ReactNativeDependencies (0.86.3)
-  - ReactNativePlaidLinkSdk (13.6.0):
+  - ReactNativePlaidLinkSdk (13.7.0):
     - ExpoModulesCore
     - hermes-engine
     - RCTRequired
@@ -2294,7 +2294,7 @@ SPEC CHECKSUMS:
   ReactCodegen: 9c8ab8e32f8c6563a9e22e7af3efea4b15e7e69e
   ReactCommon: e0a7856dc1c746cbc61400a015a95fe6c85bc919
   ReactNativeDependencies: 6738e602b46fd24aa453cd58267ec3bb8bf29d27
-  ReactNativePlaidLinkSdk: 53ec0495c3ae5321363f5d27e9321aca79df1baf
+  ReactNativePlaidLinkSdk: 9d7761ee9b8b9631913aa113d47a7ce677b2e59b
   RNGestureHandler: 831d1d658e8aea30ff82665ca81fa2d9153da878
   RNScreens: 59f3399f6eec7d61422ed149ec95503dc3da8e74
   Yoga: d7173acd024fffc6a23d0f5f41df2d91bf9d5f58
