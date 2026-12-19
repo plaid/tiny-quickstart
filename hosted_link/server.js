@@ -13,7 +13,7 @@ typically pick one based on whether their environment can receive webhooks.
 require("dotenv").config();
 const express = require("express");
 const session = require("express-session");
-const { Configuration, PlaidApi, PlaidEnvironments } = require("plaid");
+const { PlaidClient, PlaidEnvironment, PlaidError } = require("plaid");
 const path = require("path");
 const app = express();
 
@@ -33,19 +33,15 @@ const WEBHOOK_URL = process.env.PLAID_WEBHOOK_URL || null;
 const webhookAccessTokens = new Map();
 
 // Configuration for the Plaid client
-const config = new Configuration({
-  basePath: PlaidEnvironments[process.env.PLAID_ENV],
-  baseOptions: {
-    headers: {
-      "PLAID-CLIENT-ID": process.env.PLAID_CLIENT_ID,
-      "PLAID-SECRET": process.env.PLAID_SECRET,
-      "Plaid-Version": "2020-09-14",
-    },
-  },
+const client = new PlaidClient({
+  environment:
+    process.env.PLAID_ENV === "production"
+      ? PlaidEnvironment.Production
+      : PlaidEnvironment.Sandbox,
+  clientId: process.env.PLAID_CLIENT_ID,
+  secret: process.env.PLAID_SECRET,
+  version: "2020-09-14",
 });
-
-// Instantiate the Plaid client with the configuration
-const client = new PlaidApi(config);
 
 app.get("/", async (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
@@ -60,7 +56,7 @@ app.get("/style.css", async (req, res) => {
 // the user must visit to complete linking. `completion_redirect_uri`
 // is where Plaid will send the user once the flow ends.
 app.get("/api/create_hosted_link", async (req, res, next) => {
-  const tokenResponse = await client.linkTokenCreate({
+  const tokenResponse = await client.link.createToken({
     user: { client_user_id: req.sessionID },
     client_name: "Plaid's Tiny Quickstart (Hosted Link)",
     language: "en",
@@ -75,8 +71,8 @@ app.get("/api/create_hosted_link", async (req, res, next) => {
       completion_redirect_uri: COMPLETION_REDIRECT_URI,
     },
   });
-  req.session.link_token = tokenResponse.data.link_token;
-  res.json({ hosted_link_url: tokenResponse.data.hosted_link_url });
+  req.session.link_token = tokenResponse.link_token;
+  res.json({ hosted_link_url: tokenResponse.hosted_link_url });
 });
 
 // Plaid POSTs all webhooks to a single URL; the body's `webhook_type` and
@@ -93,10 +89,10 @@ app.post("/webhook", async (req, res) => {
     webhook_code === "SESSION_FINISHED" &&
     public_tokens?.length
   ) {
-    const exchangeResponse = await client.itemPublicTokenExchange({
+    const exchangeResponse = await client.item.exchangePublicToken({
       public_token: public_tokens[0],
     });
-    webhookAccessTokens.set(link_token, exchangeResponse.data.access_token);
+    webhookAccessTokens.set(link_token, exchangeResponse.access_token);
   }
   res.sendStatus(200);
 });
@@ -114,16 +110,16 @@ app.get("/complete", async (req, res, next) => {
   }
 
   if (!WEBHOOK_URL) {
-    const tokenGet = await client.linkTokenGet({ link_token });
+    const tokenGet = await client.link.getToken({ link_token });
     const itemAddResult =
-      tokenGet.data.link_sessions?.[0]?.results?.item_add_results?.[0];
+      tokenGet.link_sessions?.[0]?.results?.item_add_results?.[0];
     if (itemAddResult?.public_token) {
-      const exchangeResponse = await client.itemPublicTokenExchange({
+      const exchangeResponse = await client.item.exchangePublicToken({
         public_token: itemAddResult.public_token,
       });
       // FOR DEMO PURPOSES ONLY
       // Store access_token in DB instead of session storage
-      req.session.access_token = exchangeResponse.data.access_token;
+      req.session.access_token = exchangeResponse.access_token;
       req.session.access_token_source = "link_token_get";
     }
   }
@@ -133,9 +129,9 @@ app.get("/complete", async (req, res, next) => {
 // Fetches balance data using the Node client library for Plaid
 app.get("/api/data", async (req, res, next) => {
   const access_token = req.session.access_token;
-  const balanceResponse = await client.accountsBalanceGet({ access_token });
+  const balanceResponse = await client.accounts.getBalance({ access_token });
   res.json({
-    Balance: balanceResponse.data,
+    Balance: balanceResponse,
   });
 });
 
@@ -160,9 +156,9 @@ app.get("/api/is_account_connected", async (req, res, next) => {
 
 function errorHandler(err, req, res, next) {
   console.error(`Received an error for ${req.method} ${req.path}`);
-  if (err.response) {
-    console.error(err.response.data);
-    res.status(500).send(err.response.data);
+  if (err instanceof PlaidError && typeof err.body === "object" && err.body !== null) {
+    console.error(err.body);
+    res.status(500).send(err.body);
   } else {
     console.error(err);
     res.status(500).send({

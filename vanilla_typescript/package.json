@@ -23,7 +23,10 @@
     "dotenv": "^18.0.7",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
-    "plaid": "^48.0.0",
+    "plaid": "^53.0.0",
     "ts-node": "^10.9.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

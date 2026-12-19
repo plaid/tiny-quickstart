@@ -22,10 +22,10 @@ export async function getServerSideProps({ req, res }) {
     };
   }
 
-  const response = await plaidClient.accountsBalanceGet({ access_token });
+  const response = await plaidClient.accounts.getBalance({ access_token });
   return {
     props: {
-      balance: response.data,
+      balance: response,
     },
   };
 }

@@ -6,7 +6,7 @@ Utilizes the official Plaid node.js client library to make calls to the Plaid AP
 require("dotenv").config();
 const express = require("express");
 const session = require("express-session");
-const { Configuration, PlaidApi, PlaidEnvironments } = require("plaid");
+const { PlaidClient, PlaidEnvironment, PlaidError } = require("plaid");
 const path = require("path");
 const app = express();
 
@@ -28,24 +28,20 @@ app.get("/oauth", async (req, res) => {
 });
 
 // Configuration for the Plaid client
-const config = new Configuration({
-  basePath: PlaidEnvironments[process.env.PLAID_ENV],
-  baseOptions: {
-    headers: {
-      "PLAID-CLIENT-ID": process.env.PLAID_CLIENT_ID,
-      "PLAID-SECRET": process.env.PLAID_SECRET,
-      "Plaid-Version": "2020-09-14",
-    },
-  },
+const client = new PlaidClient({
+  environment:
+    process.env.PLAID_ENV === "production"
+      ? PlaidEnvironment.Production
+      : PlaidEnvironment.Sandbox,
+  clientId: process.env.PLAID_CLIENT_ID,
+  secret: process.env.PLAID_SECRET,
+  version: "2020-09-14",
 });
-
-//Instantiate the Plaid client with the configuration
-const client = new PlaidApi(config);
 const redirectUri = process.env.PLAID_SANDBOX_REDIRECT_URI?.trim();
 
 //Creates a Link token and return it
 app.get("/api/create_link_token", async (req, res, next) => {
-  const tokenResponse = await client.linkTokenCreate({
+  const tokenResponse = await client.link.createToken({
     user: { client_user_id: req.sessionID },
     client_name: "Plaid's Tiny Quickstart",
     language: "en",
@@ -53,27 +49,27 @@ app.get("/api/create_link_token", async (req, res, next) => {
     country_codes: ["US"],
     ...(redirectUri ? { redirect_uri: redirectUri } : {}),
   });
-  res.json(tokenResponse.data);
+  res.json(tokenResponse);
 });
 
 // Exchanges the public token from Plaid Link for an access token
 app.post("/api/exchange_public_token", async (req, res, next) => {
-  const exchangeResponse = await client.itemPublicTokenExchange({
+  const exchangeResponse = await client.item.exchangePublicToken({
     public_token: req.body.public_token,
   });
 
   // FOR DEMO PURPOSES ONLY
   // Store access_token in DB instead of session storage
-  req.session.access_token = exchangeResponse.data.access_token;
+  req.session.access_token = exchangeResponse.access_token;
   res.json(true);
 });
 
 // Fetches balance data using the Node client library for Plaid
 app.get("/api/data", async (req, res, next) => {
   const access_token = req.session.access_token;
-  const balanceResponse = await client.accountsBalanceGet({ access_token });
+  const balanceResponse = await client.accounts.getBalance({ access_token });
   res.json({
-    Balance: balanceResponse.data,
+    Balance: balanceResponse,
   });
 });
 
@@ -85,9 +81,9 @@ app.get("/api/is_account_connected", async (req, res, next) => {
 
 function errorHandler(err, req, res, next) {
   console.error(`Received an error for ${req.method} ${req.path}`);
-  if (err.response) {
-    console.error(err.response.data);
-    res.status(500).send(err.response.data);
+  if (err instanceof PlaidError && typeof err.body === "object" && err.body !== null) {
+    console.error(err.body);
+    res.status(500).send(err.body);
   } else {
     console.error(err);
     res.status(500).send({
