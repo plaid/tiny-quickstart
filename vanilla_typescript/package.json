@@ -25,5 +25,8 @@
     "express-session": "^1.19.0",
     "plaid": "^53.0.0",
     "ts-node": "^10.9.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

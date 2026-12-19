@@ -138,7 +138,7 @@ const errorHandler: ErrorRequestHandler = (
   next: NextFunction
 ) => {
   console.error(`Received an error for ${req.method} ${req.path}`);
-  if (err instanceof PlaidError) {
+  if (err instanceof PlaidError && typeof err.body === "object" && err.body !== null) {
     console.error(err.body);
     res.status(500).send(err.body);
   } else {
